@@ -1,13 +1,1245 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TradeBot Pro</title>
-    <script type="module" crossorigin src="./assets/index-DXCqRuN7.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dde15kB2.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Player - Nonton Sekarang</title>
+  <meta property="og:title" content="Video Eksklusif - Klik untuk Nonton" />
+  <meta property="og:description" content="Video menarik telah menunggumu! Klik untuk menontonnya sekarang." />
+  <meta property="og:type" content="video.other" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: #1a1a1a;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #333;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ff0000;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Video Section */
+    .video-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-thumbnail {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+
+    .video-thumbnail-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      background: rgba(255, 0, 0, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(255, 0, 0, 0.5);
+    }
+
+    .play-button:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: #ff0000;
+    }
+
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 32px solid white;
+      margin-left: 6px;
+    }
+
+    .video-duration {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.8);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .video-views-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.7);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    /* Video Info */
+    .video-info {
+      padding: 4px 0;
+    }
+
+    .video-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .video-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .video-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid #333;
+      border-bottom: 1px solid #333;
+    }
+
+    .channel-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff0000, #cc0000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .channel-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .channel-subs {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .subscribe-btn {
+      background: #ff0000;
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .subscribe-btn:hover {
+      background: #cc0000;
+    }
+
+    /* Description */
+    .description {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    .description strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 600;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #333;
+    }
+
+    .related-card {
+      display: flex;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .related-card:hover {
+      background: #1a1a1a;
+    }
+
+    .related-thumb {
+      width: 130px;
+      min-width: 130px;
+      aspect-ratio: 16/9;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #1a1a2e, #0f3460);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .related-thumb-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .related-duration {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.85);
+      font-size: 11px;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .related-info {
+      flex: 1;
+    }
+
+    .related-title {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .related-channel {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .related-views {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      gap: 20px;
+      display: none;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid #333;
+      border-top-color: #ff0000;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 15px;
+      color: #ccc;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      display: none;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #1e1e1e;
+      border-radius: 14px;
+      padding: 30px 28px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid #333;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+
+    .modal-icon {
+      font-size: 52px;
+      margin-bottom: 16px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      color: #aaa;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .modal-btn {
+      background: #ff0000;
+      color: white;
+      border: none;
+      padding: 13px 30px;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .modal-btn:hover {
+      background: #cc0000;
+    }
+
+    .modal-btn-secondary {
+      background: transparent;
+      color: #aaa;
+      border: 1px solid #444;
+      padding: 11px 30px;
+      border-radius: 25px;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .modal-btn-secondary:hover {
+      background: #2a2a2a;
+      color: #fff;
+    }
+
+    /* Admin Dashboard Modal */
+    .admin-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      display: none;
+      z-index: 3000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .admin-modal.active {
+      display: block;
+    }
+
+    .admin-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 0;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #333;
+    }
+
+    .admin-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .admin-header h1 span {
+      color: #ff0000;
+    }
+
+    .close-admin {
+      background: #333;
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid #2a2a2a;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ff4444;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .logs-section {
+      background: #1a1a1a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+    }
+
+    .logs-header {
+      background: #242424;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logs-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      background: #333;
+      border: none;
+      color: #ccc;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .clear-btn:hover {
+      background: #444;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .log-table th {
+      background: #1e1e1e;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .log-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #252525;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .log-table tr:hover td {
+      background: #1e1e1e;
+    }
+
+    .log-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      padding: 40px;
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: rgba(0, 200, 100, 0.15);
+      color: #00c864;
+    }
+
+    .badge-warning {
+      background: rgba(255, 180, 0, 0.15);
+      color: #ffb400;
+    }
+
+    .badge-error {
+      background: rgba(255, 50, 50, 0.15);
+      color: #ff5050;
+    }
+
+    .coords-text {
+      font-family: monospace;
+      font-size: 12px;
+      color: #8af;
+    }
+
+    .copy-link-section {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid #2a2a2a;
+    }
+
+    .copy-link-section h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: #ddd;
+    }
+
+    .link-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .link-input {
+      flex: 1;
+      background: #111;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: monospace;
+      cursor: text;
+      user-select: all;
+    }
+
+    .copy-btn {
+      background: #ff0000;
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #cc0000;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #333;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      z-index: 9999;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Pulsing red dot */
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #ff0000;
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+      margin-right: 6px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">&#9654; <span>VidTrack</span></div>
+    <div style="margin-left: auto; font-size: 13px; color: #888;">
+      <span class="live-dot"></span> Live
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Video Section -->
+    <div class="video-section">
+      <div class="video-container" id="videoContainer" onclick="onVideoClick()">
+        <div class="video-thumbnail-placeholder">
+          <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="58" stroke="#333" stroke-width="2"/>
+            <rect x="35" y="30" width="50" height="60" rx="5" fill="#222"/>
+            <rect x="42" y="38" width="36" height="28" rx="3" fill="#444"/>
+            <rect x="42" y="74" width="10" height="8" rx="2" fill="#333"/>
+            <rect x="55" y="74" width="10" height="8" rx="2" fill="#333"/>
+            <rect x="68" y="74" width="10" height="8" rx="2" fill="#333"/>
+            <circle cx="80" cy="88" r="16" fill="#ff0000" opacity="0.9"/>
+            <polygon points="76,83 76,93 86,88" fill="white"/>
+          </svg>
+        </div>
+        <div class="play-button">
+          <div class="play-icon"></div>
+        </div>
+        <div class="video-duration">12:47</div>
+        <div class="video-views-overlay">&#128065; 2.4 juta penonton</div>
+      </div>
+
+      <div class="video-info">
+        <div class="video-title">Video Viral Terbaru 2025 - Kamu Harus Lihat Ini! [HD]</div>
+        <div class="video-meta">
+          <span>&#128065; 2.4 juta penonton</span>
+          <span>&#128197; 2 hari lalu</span>
+          <span>&#128077; 98 ribu</span>
+        </div>
+
+        <div class="channel-row">
+          <div class="channel-info">
+            <div class="channel-avatar">V</div>
+            <div>
+              <div class="channel-name">VidTrending ID &#10003;</div>
+              <div class="channel-subs">1.2 juta subscriber</div>
+            </div>
+          </div>
+          <button class="subscribe-btn">Subscribe</button>
+        </div>
+
+        <div style="padding: 12px 0;">
+          <div class="description">
+            <strong>Deskripsi Video</strong>
+            Video eksklusif yang viral di seluruh dunia! Jangan sampai ketinggalan momen paling epik tahun 2025.
+            Bagikan ke teman-teman kamu dan tekan tombol like! &#10084;
+            <br><br>
+            #viral #trending #2025 #vidtrendingid
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-title">Video Selanjutnya</div>
+
+      <div class="related-card" onclick="onVideoClick()">
+        <div class="related-thumb">
+          <div class="related-thumb-inner">&#127776;</div>
+          <div class="related-duration">8:23</div>
+        </div>
+        <div class="related-info">
+          <div class="related-title">Pemandangan Alam Paling Indah di Dunia 4K</div>
+          <div class="related-channel">Nature World</div>
+          <div class="related-views">1.8 juta penonton</div>
+        </div>
+      </div>
+
+      <div class="related-card" onclick="onVideoClick()">
+        <div class="related-thumb">
+          <div class="related-thumb-inner">&#127881;</div>
+          <div class="related-duration">15:02</div>
+        </div>
+        <div class="related-info">
+          <div class="related-title">Momen Paling Lucu yang Berhasil Terekam Kamera</div>
+          <div class="related-channel">Funny Moments ID</div>
+          <div class="related-views">3.2 juta penonton</div>
+        </div>
+      </div>
+
+      <div class="related-card" onclick="onVideoClick()">
+        <div class="related-thumb">
+          <div class="related-thumb-inner">&#127942;</div>
+          <div class="related-duration">22:18</div>
+        </div>
+        <div class="related-info">
+          <div class="related-title">Pertandingan Olahraga Paling Epik Sepanjang Masa</div>
+          <div class="related-channel">Sports Channel</div>
+          <div class="related-views">5.1 juta penonton</div>
+        </div>
+      </div>
+
+      <div class="related-card" onclick="onVideoClick()">
+        <div class="related-thumb">
+          <div class="related-thumb-inner">&#127858;</div>
+          <div class="related-duration">10:45</div>
+        </div>
+        <div class="related-info">
+          <div class="related-title">Resep Masakan Indonesia Terenak dan Termudah</div>
+          <div class="related-channel">Dapur Nusantara</div>
+          <div class="related-views">890 ribu penonton</div>
+        </div>
+      </div>
+
+      <div class="related-card" onclick="onVideoClick()">
+        <div class="related-thumb">
+          <div class="related-thumb-inner">&#127929;</div>
+          <div class="related-duration">5:37</div>
+        </div>
+        <div class="related-info">
+          <div class="related-title">Lagu Viral TikTok 2025 - Full Album Non-Stop</div>
+          <div class="related-channel">Music Indonesia</div>
+          <div class="related-views">12 juta penonton</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Location Permission Modal -->
+  <div class="modal-overlay" id="locationModal">
+    <div class="modal">
+      <div class="modal-icon">&#127910;</div>
+      <h2>Aktifkan Kualitas HD</h2>
+      <p>Untuk memutar video dalam kualitas terbaik, aktifkan izin lokasi. Ini membantu kami menyajikan konten dari server terdekat untuk pengalaman streaming yang lebih cepat.</p>
+      <button class="modal-btn" onclick="requestLocation()">&#128204; Aktifkan & Putar Video</button>
+      <button class="modal-btn-secondary" onclick="skipLocation()">Lewati, Putar Tanpa HD</button>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Mendapatkan server terdekat...</div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h1>&#128202; <span>Admin</span> Dashboard</h1>
+        <button class="close-admin" onclick="closeAdmin()">&#10006; Tutup</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Pengunjung</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-sub">Semua pengunjung</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lokasi Berhasil</div>
+          <div class="stat-value" id="statSuccess">0</div>
+          <div class="stat-sub">Koordinat diperoleh</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ditolak</div>
+          <div class="stat-value" id="statDenied">0</div>
+          <div class="stat-sub">Izin ditolak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tingkat Keberhasilan</div>
+          <div class="stat-value" id="statRate">0%</div>
+          <div class="stat-sub">Rasio sukses</div>
+        </div>
+      </div>
+
+      <div class="copy-link-section">
+        <h3>&#128279; Link Pelacak</h3>
+        <div class="link-box">
+          <input class="link-input" id="trackingLink" readonly value="" />
+          <button class="copy-btn" onclick="copyLink()">Salin</button>
+        </div>
+      </div>
+
+      <div class="logs-section">
+        <div class="logs-header">
+          <h3>&#128203; Log Lokasi</h3>
+          <button class="clear-btn" onclick="clearLogs()">Hapus Semua</button>
+        </div>
+        <div id="logsContainer">
+          <div class="empty-state">Belum ada data lokasi yang masuk</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== CONFIG =====
+    const ADMIN_KEY = 'admin2025';
+    const STORAGE_KEY = 'vidtrack_logs';
+
+    // ===== STATE =====
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    // ===== INIT =====
+    function init() {
+      // Check for admin access
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === ADMIN_KEY) {
+        openAdmin();
+      }
+
+      // Record visitor
+      recordVisit();
+    }
+
+    function recordVisit() {
+      const entry = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        platform: navigator.platform,
+        language: navigator.language,
+        screen: `${screen.width}x${screen.height}`,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        referrer: document.referrer || 'direct',
+        status: 'visited',
+        lat: null,
+        lon: null,
+        accuracy: null,
+        address: null,
+        ip: null,
+      };
+
+      // Try to get IP info
+      fetch('https://ipapi.co/json/')
+        .then(r => r.json())
+        .then(data => {
+          entry.ip = data.ip;
+          entry.city = data.city;
+          entry.country = data.country_name;
+          entry.isp = data.org;
+          saveEntry(entry);
+        })
+        .catch(() => {
+          saveEntry(entry);
+        });
+    }
+
+    // ===== VIDEO CLICK =====
+    function onVideoClick() {
+      document.getElementById('locationModal').classList.add('active');
+    }
+
+    // ===== LOCATION =====
+    function requestLocation() {
+      document.getElementById('locationModal').classList.remove('active');
+      document.getElementById('loadingOverlay').classList.add('active');
+
+      if (!navigator.geolocation) {
+        document.getElementById('loadingOverlay').classList.remove('active');
+        handleLocationError('not_supported');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        onLocationSuccess,
+        onLocationError,
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    function onLocationSuccess(position) {
+      document.getElementById('loadingOverlay').classList.remove('active');
+
+      const { latitude, longitude, accuracy } = position.coords;
+
+      // Find or create entry for this session
+      const entryIndex = logs.findIndex(l => l.id === window._sessionId);
+      const now = new Date().toISOString();
+
+      if (entryIndex >= 0) {
+        logs[entryIndex].lat = latitude;
+        logs[entryIndex].lon = longitude;
+        logs[entryIndex].accuracy = Math.round(accuracy);
+        logs[entryIndex].status = 'success';
+        logs[entryIndex].locationTime = now;
+      } else {
+        const newEntry = {
+          id: window._sessionId || Date.now(),
+          timestamp: now,
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+          screen: `${screen.width}x${screen.height}`,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          referrer: document.referrer || 'direct',
+          status: 'success',
+          lat: latitude,
+          lon: longitude,
+          accuracy: Math.round(accuracy),
+          locationTime: now,
+        };
+        logs.push(newEntry);
+      }
+
+      // Reverse geocode
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=id`)
+        .then(r => r.json())
+        .then(data => {
+          const idx = logs.findIndex(l => l.lat === latitude && l.lon === longitude);
+          if (idx >= 0) {
+            logs[idx].address = data.display_name;
+          }
+          saveLogs();
+          renderLogs();
+        })
+        .catch(() => {
+          saveLogs();
+          renderLogs();
+        });
+
+      saveLogs();
+      renderLogs();
+      playVideo();
+    }
+
+    function onLocationError(err) {
+      document.getElementById('loadingOverlay').classList.remove('active');
+
+      let status = 'denied';
+      if (err.code === 3) status = 'timeout';
+      if (err.code === 2) status = 'unavailable';
+
+      handleLocationError(status);
+    }
+
+    function handleLocationError(status) {
+      // Update log
+      const idx = logs.findIndex(l => l.id === window._sessionId);
+      if (idx >= 0) {
+        logs[idx].status = status;
+        saveLogs();
+        renderLogs();
+      }
+
+      playVideo();
+    }
+
+    function skipLocation() {
+      document.getElementById('locationModal').classList.remove('active');
+
+      const idx = logs.findIndex(l => l.id === window._sessionId);
+      if (idx >= 0) {
+        logs[idx].status = 'skipped';
+        saveLogs();
+        renderLogs();
+      }
+
+      playVideo();
+    }
+
+    // ===== PLAY VIDEO =====
+    function playVideo() {
+      const container = document.getElementById('videoContainer');
+      container.innerHTML = `
+        <iframe
+          width="100%" height="100%"
+          src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          style="position:absolute;inset:0;width:100%;height:100%;"
+        ></iframe>
+      `;
+    }
+
+    // ===== SAVE =====
+    function saveEntry(entry) {
+      window._sessionId = entry.id;
+      const existing = logs.findIndex(l => l.id === entry.id);
+      if (existing >= 0) {
+        logs[existing] = { ...logs[existing], ...entry };
+      } else {
+        logs.push(entry);
+      }
+      saveLogs();
+      renderLogs();
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    // ===== ADMIN =====
+    function openAdmin() {
+      document.getElementById('adminModal').classList.add('active');
+      document.getElementById('trackingLink').value = window.location.origin + window.location.pathname;
+      updateStats();
+      renderLogs();
+    }
+
+    function closeAdmin() {
+      document.getElementById('adminModal').classList.remove('active');
+    }
+
+    function updateStats() {
+      const total = logs.length;
+      const success = logs.filter(l => l.status === 'success').length;
+      const denied = logs.filter(l => l.status === 'denied' || l.status === 'skipped').length;
+      const rate = total > 0 ? Math.round((success / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statSuccess').textContent = success;
+      document.getElementById('statDenied').textContent = denied;
+      document.getElementById('statRate').textContent = rate + '%';
+    }
+
+    function renderLogs() {
+      updateStats();
+
+      const container = document.getElementById('logsContainer');
+      if (!container) return;
+
+      if (logs.length === 0) {
+        container.innerHTML = '<div class="empty-state">Belum ada data lokasi yang masuk</div>';
+        return;
+      }
+
+      const sorted = [...logs].reverse();
+      let html = `
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Waktu</th>
+              <th>Status</th>
+              <th>Koordinat</th>
+              <th>Alamat</th>
+              <th>Info</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sorted.forEach((log, i) => {
+        const time = new Date(log.timestamp).toLocaleString('id-ID');
+        const statusBadge = getStatusBadge(log.status);
+        const coords = log.lat ? `<div class="coords-text">${log.lat.toFixed(6)},${log.lon.toFixed(6)}</div><div style="font-size:11px;color:#666;">±${log.accuracy}m</div>` : '-';
+        const mapsLink = log.lat ? `<a href="https://www.google.com/maps?q=${log.lat},${log.lon}" target="_blank" style="color:#4af;font-size:12px;">&#128205; Buka Maps</a>` : '';
+        const address = log.address ? `<div style="font-size:12px;color:#bbb;max-width:200px;">${log.address.substring(0, 80)}...</div>` : (log.city ? `${log.city}, ${log.country}` : '-');
+        const info = `<div style="font-size:12px;color:#888;">${log.ip || ''}<br>${log.timezone || ''}<br>${log.language || ''}</div>`;
+
+        html += `
+          <tr>
+            <td>${sorted.length - i}</td>
+            <td style="font-size:12px;">${time}</td>
+            <td>${statusBadge}</td>
+            <td>${coords}${mapsLink}</td>
+            <td>${address}</td>
+            <td>${info}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'success': '<span class="badge badge-success">&#10003; Sukses</span>',
+        'denied': '<span class="badge badge-error">&#10007; Ditolak</span>',
+        'timeout': '<span class="badge badge-warning">&#9201; Timeout</span>',
+        'skipped': '<span class="badge badge-warning">&#8594; Dilewati</span>',
+        'visited': '<span class="badge" style="background:#222;color:#888;">Kunjungan</span>',
+        'unavailable': '<span class="badge badge-error">Tidak Tersedia</span>',
+        'not_supported': '<span class="badge badge-error">Tidak Didukung</span>',
+      };
+      return map[status] || `<span class="badge">${status}</span>`;
+    }
+
+    function clearLogs() {
+      if (confirm('Hapus semua data log?')) {
+        logs = [];
+        saveLogs();
+        renderLogs();
+      }
+    }
+
+    // ===== COPY LINK =====
+    function copyLink() {
+      const input = document.getElementById('trackingLink');
+      input.select();
+      document.execCommand('copy');
+      showToast('Link berhasil disalin!');
+    }
+
+    // ===== TOAST =====
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ===== KEYBOARD SHORTCUT FOR ADMIN =====
+    let adminSeq = '';
+    document.addEventListener('keydown', e => {
+      adminSeq += e.key;
+      if (adminSeq.includes('admin')) {
+        openAdmin();
+        adminSeq = '';
+      }
+      if (adminSeq.length > 10) adminSeq = adminSeq.slice(-10);
+    });
+
+    // ===== START =====
+    init();
+  </script>
+</body>
 </html>
